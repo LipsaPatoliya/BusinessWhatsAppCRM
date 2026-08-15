@@ -1,0 +1,38 @@
+﻿<div class="container-fluid">
+	<div id="two-column-menu">
+	</div>
+	<ul class="navbar-nav" id="navbar-nav">
+		<li class="menu-title"><span data-key="t-menu">Menu</span></li>
+		<li class="nav-item">
+			<a class="nav-link menu-link" asp-controller="Home" asp-action="Index" role="button">
+				<i class="ri-dashboard-2-line"></i> <span data-key="t-dashboards">Dashboards</span>
+			</a>
+
+		</li> <!-- end Dashboard Menu -->
+
+		<li class="nav-item">
+			<a class="nav-link menu-link" asp-controller="Chat" asp-action="Chat" role="button">
+				<i class="ri-apps-2-line"></i> <span data-key="t-apps">WhatsApp Chat</span>
+			</a>
+		</li>
+		<li class="nav-item">
+			<a class="nav-link menu-link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="sidebarApps">
+				<i class="ri-apps-2-line"></i> <span data-key="t-apps">Message Template</span>
+			</a>
+			<div class="collapse menu-dropdown" id="sidebarApps">
+				<ul class="nav nav-sm flex-column">
+					<li class="nav-item">
+						<a class="nav-link" data-key="t-chat" asp-controller="ManagementTemplates" asp-action="ManagementTemplates"> Management Templates </a>
+					</li>
+
+				</ul>
+				<ul class="nav nav-sm flex-column">
+					<li class="nav-item">
+						<a class="nav-link" data-key="t-chat"> Template Library</a>
+					</li>
+
+				</ul>
+			</div>
+		</li>
+	</ul>
+</div>

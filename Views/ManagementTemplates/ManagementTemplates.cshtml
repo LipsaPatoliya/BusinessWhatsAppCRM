@@ -1,0 +1,345 @@
+﻿@using System.ComponentModel.DataAnnotations
+@using System.Reflection
+@using BusinessWhatsapp.Configuration
+@using BusinessWhatsapp.Models.CommonEnum
+@{
+	Layout = "_LayoutTemplate1";
+}
+
+
+<!-- start page title -->
+<div class="row">
+	<div class="col-12">
+		<div class="page-title-box d-sm-flex align-items-center justify-content-between bg-galaxy-transparent">
+			<h4 class="mb-sm-0">Management Templates</h4>
+
+			<div class="page-title-right">
+				<ol class="breadcrumb m-0">
+					<li class="breadcrumb-item"><a href="javascript: void(0);">Message Templates</a></li>
+					<li class="breadcrumb-item active">Management Templates</li>
+				</ol>
+			</div>
+
+		</div>
+	</div>
+</div>
+<!-- end page title -->
+<div class="row">
+	<form enctype="multipart/form-data" class="form-steps needs-validation" autocomplete="off" novalidate>
+		<div class="col-xl-12">
+			<div class="card">
+				<div class="card-body checkout-tab">
+					<div class="step-arrow-nav mt-n3 mx-n3 mb-3">
+
+						<ul class="nav nav-pills nav-justified custom-nav" role="tablist">
+							<li class="nav-item" role="presentation">
+								<button class="nav-link fs-15 p-3 active" id="templates-info-tab" data-bs-toggle="pill" data-bs-target="#templates-info" type="button" role="tab" aria-controls="templates-info" aria-selected="true">
+									<i class="ri-file-text-line fs-16 p-2 bg-primary-subtle text-primary rounded-circle align-middle me-2"></i>Templates
+								</button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button class="nav-link fs-15 p-3" id="templates-groups-info-tab" data-bs-toggle="pill" data-bs-target="#templates-groups-address" type="button" role="tab" aria-controls="templates-groups-address" aria-selected="false">
+									<i class="ri-folder-2-line fs-16 p-2 bg-primary-subtle text-primary rounded-circle align-middle me-2"></i> Template groups
+								</button>
+							</li>
+						</ul>
+					</div>
+					<div class="tab-content">
+						<div class="tab-pane fade show active" id="templates-info" role="tabpanel" aria-labelledby="templates-info-tab">
+							<div class="row">
+								<div class="col-lg-12">
+									<div class="card" id="tableList">
+										<div class="card-body border-bottom-dashed border-bottom">
+											<form>
+												<div class="row g-3">
+													<div class="col-xl-2">
+														<div class="search-box">
+															<input type="text" class="form-control search" id="customerTableSearch" placeholder="Search ...">
+															<i class="ri-search-line search-icon"></i>
+														</div>
+													</div>
+													<!--end col-->
+													<div class="col-xl-10">
+														<div class="row g-3">
+															<div class="col-sm-2">
+																<div>
+																	<select class="form-control" data-plugin="choices" data-choices id="idCategory">
+																		<option value="" selected>Category</option>
+																		<option value="1">Marketing</option>
+																	</select>
+																</div>
+															</div>
+
+															<div class="col-sm-2">
+																<div>
+																	<select class="form-control" data-plugin="choices" data-choices id="idLanguage">
+																		<option value="">Choose Language</option>
+																		@foreach (var item in Enum.GetValues(typeof(Language)).Cast<Language>())
+																		{
+																			var displayName = item.GetType().GetMember(item.ToString()).FirstOrDefault()
+																			?.GetCustomAttribute<DisplayAttribute>()?.Name;
+																			<option value="@((int)item)">@displayName</option>
+																		}
+																	</select>
+																</div>
+															</div>
+															<div class="col-sm-2">
+																<div>
+																	<select class="form-control" data-plugin="choices" data-choices id="idStatus">
+																		<option value="" selected>select all</option>
+																		<option value="1">Active - High quality</option>
+																		<option value="2">Active - Low quality</option>
+																		<option value="3">Active - Quality Pending</option>
+																		<option value="4">Active - Medium quality </option>
+																		<option value="5">Appealed - In review</option>
+																		<option value="6">Paused</option>
+																		<option value="7">In Review</option>
+																		<option value="8">Rejected</option>
+																		<option value="9">Archived</option>
+																		<option value="10">Disabled</option>
+																	</select>
+																</div>
+															</div>
+															<div class="col-sm-2">
+																<div>
+																	<select class="form-control" data-plugin="choices" data-choices id="idDays">
+																		<option value="" selected>Days</option>
+																		<option value="1">Last 7 days</option>
+																		<option value="2">Last 30 days</option>
+																		<option value="3">Last 60 days</option>
+																		<option value="4">Last 90 days</option>
+																	</select>
+																</div>
+															</div>
+															<div class="col-sm-2">
+																<div>
+																	<a asp-controller="ManagementTemplates" asp-action="TemplatesDetail" class="btn btn-primary w-100">
+																		Create Template
+																	</a>
+																</div>
+															</div>
+
+															<div class="col-sm-2">
+																<div>
+																	<button class="btn btn-soft-danger d-none" id="remove-actions-data" onClick="deleteMultipledata()"><i class="ri-delete-bin-2-line"></i></button>
+
+																</div>
+															</div>
+															<!--end col-->
+														</div>
+													</div>
+												</div>
+												<!--end row-->
+											</form>
+										</div>
+										<div class="card-body">
+											<div>
+												<div class="table-responsive table-card mb-1">
+													<table class="table align-middle" id="customerTable">
+														<thead class="table-light text-muted">
+															<tr>
+																<th scope="col" style="width: 50px;">
+																	<div class="form-check">
+																		<input class="form-check-input" type="checkbox" id="checkAll" value="option">
+																	</div>
+																</th>
+																<th>@HeaderManagementTemplates.TemplateName</th>
+																<th>@HeaderManagementTemplates.Category</th>
+																<th>@HeaderManagementTemplates.Language</th>
+																<th>@HeaderManagementTemplates.Status</th>
+																<th>@HeaderManagementTemplates.MessageDelivered</th>
+																<th>@HeaderManagementTemplates.ReadRate</th>
+																<th>@HeaderManagementTemplates.TopBlockReason</th>
+																<th>@HeaderManagementTemplates.LastEdited</th>
+																<th>@HeaderManagementTemplates.Action</th>
+															</tr>
+														</thead>
+														<tbody class="list form-check-all">
+														</tbody>
+													</table>
+													<div class="noresult" style="display: none" id="customerTableNoResult">
+														<div class="text-center">
+															<lord-icon src="https://cdn.lordicon.com/msoeawqm.json" trigger="loop" colors="primary:#121331,secondary:#08a88a" style="width:75px;height:75px"></lord-icon>
+															<h5 class="mt-2">Sorry! No Result Found</h5>
+														</div>
+													</div>
+												</div>
+
+											</div>
+
+											<!--Edit-->
+											<div class="modal fade" id="showModal" tabindex="-1" aria-hidden="true">
+												<div class="modal-dialog modal-dialog-centered">
+													<div class="modal-content">
+														<div class="modal-header bg-light p-3">
+															<h5 class="modal-title" id="exampleModalLabel"> Edit Templates</h5>
+															<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal"></button>
+														</div>
+														<form class="tablelist-form" autocomplete="off">
+															<div class="modal-body">
+																<input type="hidden" id="id-field" />
+
+																<div class="mb-3" id="modal-id" style="display: none;">
+																	<label for="id-field1" class="form-label">ID</label>
+																	<input type="text" id="id-field1" class="form-control" placeholder="ID" readonly />
+																</div>
+
+																<div class="mb-3">
+																	<label class="form-label">@HeaderManagementTemplates.TemplateName</label>
+																	<input type="text" class="form-control" placeholder="Enter @HeaderManagementTemplates.TemplateName" required />
+																	<div class="invalid-feedback">Please enter a @HeaderManagementTemplates.TemplateName.</div>
+																</div>
+
+																<div class="mb-3">
+																	<label class="form-label">@HeaderManagementTemplates.Category</label>
+																	<input type="text" class="form-control" placeholder="Enter @HeaderManagementTemplates.Category" required />
+																	<div class="invalid-feedback">Please enter an @HeaderManagementTemplates.Category.</div>
+																</div>
+
+																<div class="mb-3">
+																	<label class="form-label">@HeaderManagementTemplates.Language</label>
+																	<input type="text" class="form-control" placeholder="Enter @HeaderManagementTemplates.Language" required />
+																	<div class="invalid-feedback">Please enter a @HeaderManagementTemplates.Language.</div>
+																</div>
+
+																<div class="mb-3">
+																	<label for="date-field" class="form-label">@HeaderManagementTemplates.LastEdited</label>
+																	<input type="date" class="form-control" data-provider="flatpickr" data-date-format="d M, Y" required placeholder="Select date" />
+																	<div class="invalid-feedback">Please select a @HeaderManagementTemplates.LastEdited.</div>
+																</div>
+
+																<div>
+																	<label class="form-label">@HeaderManagementTemplates.Status</label>
+																	<select class="form-control" data-choices
+																			asp-items="new SelectList(Enum.GetValues(typeof(IsActive)).Cast<IsActive>().Where(x => x != IsActive.Delete))">
+																	</select>
+
+																</div>
+															</div>
+															<div class="modal-footer">
+																<div class="hstack gap-2 justify-content-end">
+																	<button type="button" class="@ThemeColour.CloseBtn" data-bs-dismiss="modal">@ThemeColour.CloseBtnText</button>
+																	<button type="button" class="@ThemeColour.UpdateBtn" id="edit-btn">@ThemeColour.UpdateBtnText</button>
+																</div>
+															</div>
+														</form>
+													</div>
+												</div>
+											</div>
+											<!-- Modal -->
+											<div class="modal fade zoomIn" id="deleteRecordModal" tabindex="-1" aria-hidden="true">
+												<div class="modal-dialog modal-dialog-centered">
+													<div class="modal-content">
+														<div class="modal-header">
+															<button type="button" class="btn-close" id="deleteRecord-close" data-bs-dismiss="modal" aria-label="Close" id="btn-close"></button>
+														</div>
+														<div class="modal-body">
+															<div class="mt-2 text-center">
+																<lord-icon src="https://cdn.lordicon.com/gsqxdxog.json" trigger="loop" colors="primary:#f7b84b,secondary:#f06548" style="width:100px;height:100px"></lord-icon>
+																<div class="mt-4 pt-2 fs-15 mx-4 mx-sm-5">
+																	<h4>Are you sure ?</h4>
+																	<p class="text-muted mx-4 mb-0">Are you sure you want to remove this record ?</p>
+																</div>
+															</div>
+															<div class="d-flex gap-2 justify-content-center mt-4 mb-2">
+																<button type="button" class="btn w-sm btn-light" data-bs-dismiss="modal">Close</button>
+																<button type="button" class="btn w-sm btn-danger" id="delete-record">Yes, Delete It!</button>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+											<!--end modal -->
+										</div>
+									</div>
+
+								</div>
+								<!--end col-->
+							</div>
+						</div>
+						<!-- end tab pane -->
+
+						<div class="tab-pane fade" id="templates-groups-address" role="tabpanel" aria-labelledby="templates-groups-info-tab">
+							<div class="card-body border-bottom-dashed border-bottom">
+								<form>
+									<div class="row g-3">
+										<div class="col-xl-4">
+											<div class="search-box">
+												<input type="text" class="form-control search" id="customerTableSearch" placeholder="Search ...">
+												<i class="ri-search-line search-icon"></i>
+											</div>
+										</div>
+										<!--end col-->
+										<div class="col-xl-8">
+											<div class="row g-3 ">
+												<div class="col-sm-3">
+													<div>
+														<select class="form-control" data-plugin="choices" data-choices id="idTGDays">
+															@* <select class="form-control" data-plugin="choices" data-choices data-choices-removeItem multiple> *@
+															<option value="" selected>Days</option>
+															<option value="1">Last 7 days</option>
+															<option value="2">Last 30 days</option>
+															<option value="3">Last 60 days</option>
+															<option value="4">Last 90 days</option>
+														</select>
+													</div>
+												</div>
+												@* <div class="col-sm-2">
+												<div>
+													<a asp-controller="ManagementTemplates" asp-action="TemplateGroupDetail" class="btn btn-primary w-100">
+														Create Group
+													</a>
+												</div>
+											</div> *@
+												<!--end col-->
+											</div>
+										</div>
+									</div>
+									<!--end row-->
+								</form>
+							</div>
+							<div class="row">
+								<div class="card-body">
+									<div class="mt-5 d-flex flex-column align-items-center justify-content-center text-center">
+
+										<h5>Create your first group</h5>
+
+										<div class="col-sm-2">
+											<div>
+												<a asp-controller="ManagementTemplates" asp-action="TemplateGroupDetail" class="btn btn-primary w-100">
+													Create Group
+												</a>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<!-- end tab pane -->
+					</div>
+				</div>
+			</div>
+		</div>
+	</form>
+</div>
+
+
+
+<!--end row-->
+@section Scripts {
+	<script src="~/assets/libs/choices.js/public/assets/scripts/choices.min.js" asp-append-version="true"></script>
+	<script src="~/assets/js/app.js" asp-append-version="true"></script>
+	<script src="~/assets/libs/list.pagination.js/list.pagination.min.js"></script>
+	<script src="~/js/managementtemplatesscript.js" asp-append-version="true"></script>
+	<script>
+		$(document).ready(function () {
+			ManagementTemplates.BindTable();
+			ManagementTemplates.BindCheckboxEvents();
+			ManagementTemplates.DropdownCheckBox();
+		});
+	</script>
+}
+
+
+
+
